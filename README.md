@@ -1,7 +1,7 @@
 # games/wolf3d — Wolfenstein 3D on C4IX
 
 id Software's Wolfenstein 3D (1992), as Wolf4SDL has it, compiled by c4lc
-for C4IX's libc and played in a desktop window. The shareware episode
+for C4IX's libc and played on libjs's whole display, or in a desktop window. The shareware episode
 ships on the disk as Apogee distributed it, and the game unpacks it the
 first time it runs. The whole game works: the display, the keyboard,
 music and sound effects, and the game itself. It is played from the
@@ -16,9 +16,9 @@ changes:
 
 | where | how | platform |
 |---|---|---|
-| C4IX, the whole display | `wolf3d`, or Go > Wolfenstein 3D, the desktop giving way until it ends (`include/display.h`); the page's `?system=wolf3d-c4ix` | `plat-c4ix.c` handing over to `plat-gui.c` |
+| C4IX, the whole display | `wolf3d`, or Go > Games > Wolfenstein 3D, the desktop giving way until it ends (`include/display.h`); the page's `?system=wolf3d-c4ix` | `plat-c4ix.c` handing over to `plat-gui.c` |
 | a C4IX desktop window | `wolf3d --window` | `plat-c4ix.c`: the Terminal window as a canvas |
-| C4DOS | `WOLF3D` at the `A>` prompt; the page's `?system=c4dos` | `plat-bare.c`, over `plat-gui.c` |
+| C4DOS | `WOLF3D` at the `A:\>` prompt; the page's `?system=c4dos` | `plat-bare.c`, over `plat-gui.c` |
 | a grin window, under C4DOS | Program Manager's Games > Wolfenstein 3D, or `WOLF3D.C4R` in File Manager or a DOS Prompt, in grin (`?system=c4dos` boots into it) | `plat-bare.c`, through grin's table (below) |
 | the bare machine | `wolf3d.c4r` as the machine's image; the page's `?system=wolf3d` | `plat-bare.c`, over `plat-gui.c` |
 
@@ -41,7 +41,7 @@ runs grin's loop once, so grin's applications (a Clock, Notepad) carry on
 while the game plays; the window is 1x (320x200) or 2x (640x400), from its
 Size menu; keys reach the game only while its window has the focus; and
 closing the window ends the game, as quitting it would. Without grin -- at
-`A>`, full screen from grin, or on the bare machine -- nothing changes.
+`A:\>`, full screen from grin, or on the bare machine -- nothing changes.
 
 ## Where it comes from
 
@@ -120,7 +120,7 @@ To play with them:
 | where | how |
 |---|---|
 | the page, the bare machine | `?system=wolf3d&args=--secrets+--nodeath`, or Configuration > Arguments |
-| the page, C4DOS | `?system=c4dos`, then `WOLF3D --secrets --nodeath` at the `A>` prompt |
+| the page, C4DOS | `?system=c4dos`, then `WOLF3D --secrets --nodeath` at the `A:\>` prompt |
 | the C4IX desktop | Go > Run... `wolf3d --secrets --nodeath`, or the same in a Terminal |
 
 `--tedlevel 3` starts straight in E1M4, whose first room has a pushwall
@@ -160,7 +160,7 @@ are, whichever folder the data came from.
 | where | how |
 |---|---|
 | the page, the bare machine | `?system=wolf3d6`, or Wolfenstein 3D, registered |
-| the page, C4DOS | `?system=c4dos`, then `WOLF3D6` at the `A>` prompt |
+| the page, C4DOS | `?system=c4dos`, then `WOLF3D6` at the `A:\>` prompt |
 | C4IX | Go > Games > Wolfenstein 3D (your files), or `wolf3d6` in a Terminal |
 
 `--secrets` and `--nodeath` work there too.
