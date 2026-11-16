@@ -93,6 +93,7 @@ rewrites are gone.
 - **The original 320x200 in 8 bits**, presented through a palette by the host (`GUI_BLIT8`).
 - **`--timedemo [N]`** plays the first N demos in virtual time and prints each one's frame count and a checksum of every frame shown. The gcc and c4lc builds must print the same.
 - **`--secrets` and `--nodeath`**, two switches for fun (below).
+- **A map on Tab**, of what has been seen (below).
 - **The registered game**, `wolf3d6`, built again with `-D WOLF_FULL` (below).
 
 ## For fun: `--secrets` and `--nodeath`
@@ -126,6 +127,40 @@ To play with them:
 `--tedlevel 3` starts straight in E1M4, whose first room has a pushwall
 in its south-west corner; add `--goobers` for id's debug keys
 (Backspace+Left Shift+Alt in the game, then Tab+H hurts the player by 16).
+
+## The map: Tab
+
+Tab shows the level from above, as Rise of the Triad's Tab does. The
+game waits while it is up; Tab or Esc goes back, and `-` and `+` zoom out
+and in.
+
+Only what has been seen is on it. Wolf4SDL's own `REVEALMAP`, switched
+on in `version.h`, marks each tile that a ray of the 3D view enters, in
+the ray caster's loop, in `mapseen`. Nothing else is done for the map
+until it is shown. It draws:
+
+- the walls, each in its texture's average colour;
+- the doors across their tiles, a key's door in the key's colour (gold
+  or silver), the elevator's door green, and an open door short;
+- the elevator's switch, green;
+- the secrets that have been seen and not pushed, in magenta, found as
+  `--secrets` finds them (`SecretWall`);
+- the player, an arrow the way it faces.
+
+The line below gives the floor and the secrets found so far.
+
+It starts at the biggest size up to 6 pixels a tile that fits all that
+has been seen. `-` and `+` step through 2, 3, 4, 6, 8, 12 and 16 pixels,
+and the zoom is kept until the game quits. A map bigger than the screen
+shows the part round the player (`AutoMap` in `wl_draw.c`).
+
+A new level clears it, and so does a death, which starts the level
+again. A saved game keeps it. It is written after everything Wolf4SDL
+writes, behind a tag, so a game saved before the map loads with nothing
+seen, and an older build reads a new save.
+
+With `--goobers`'s debug keys on, Tab and a key is still a debug key, so
+there the map comes up when Tab is let go with no other key.
 
 ## The registered game: `wolf3d6`
 

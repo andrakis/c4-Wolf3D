@@ -374,6 +374,10 @@ int32_t DoChecksum (void *source, unsigned size, int32_t checksum)
 extern statetype s_grdstand;
 extern statetype s_player;
 
+#ifdef REVEALMAP
+#define MAPSEENTAG "MAPSEEN"        // c4sdl: 8 bytes with its 0
+#endif
+
 boolean SaveTheGame (FILE *file, int x, int y)
 {
     int       i,j;
@@ -397,11 +401,6 @@ boolean SaveTheGame (FILE *file, int x, int y)
     DiskFlopAnim (x,y);
     fwrite (tilemap,sizeof(tilemap),1,file);
     checksum = DoChecksum(tilemap,sizeof(tilemap),checksum);
-#ifdef REVEALMAP
-    DiskFlopAnim (x,y);
-    fwrite (mapseen,sizeof(mapseen),1,file);
-    checksum = DoChecksum(mapseen,sizeof(mapseen),checksum);
-#endif
     DiskFlopAnim (x,y);
 
     for (i = 0; i < mapwidth; i++)
@@ -484,6 +483,16 @@ boolean SaveTheGame (FILE *file, int x, int y)
 
     fwrite (&lastgamemusicoffset,sizeof(lastgamemusicoffset),1,file);
 
+#ifdef REVEALMAP
+    //
+    // c4sdl: the automap's tiles seen, after all the original format has,
+    // with a tag: a game saved without them loads with none seen, and an
+    // older build reads this one, stopping before them
+    //
+    fwrite (MAPSEENTAG,8,1,file);
+    fwrite (mapseen,sizeof(mapseen),1,file);
+#endif
+
     return true;
 }
 
@@ -504,6 +513,9 @@ boolean LoadTheGame (FILE *file, int x, int y)
     word      laststatobjnum;
     word      *map,tile;
     int32_t   checksum,oldchecksum;
+#ifdef REVEALMAP
+    char      tag[8];
+#endif
     objtype   *newobj = NULL;
     objtype   nullobj;
     statobj_t *statobj;
@@ -525,11 +537,6 @@ boolean LoadTheGame (FILE *file, int x, int y)
     DiskFlopAnim (x,y);
     fread (tilemap,sizeof(tilemap),1,file);
     checksum = DoChecksum(tilemap,sizeof(tilemap),checksum);
-#ifdef REVEALMAP
-    DiskFlopAnim (x,y);
-    fread (mapseen,sizeof(mapseen),1,file);
-    checksum = DoChecksum(mapseen,sizeof(mapseen),checksum);
-#endif
     DiskFlopAnim (x,y);
 
     for (i = 0; i < mapwidth; i++)
@@ -650,6 +657,17 @@ boolean LoadTheGame (FILE *file, int x, int y)
 
     if (lastgamemusicoffset < 0)
         lastgamemusicoffset = 0;
+
+#ifdef REVEALMAP
+    // c4sdl: the automap's tiles seen, if the game was saved with them
+    // (SaveTheGame); SetupGameLevel cleared them
+    memset (tag,0,sizeof(tag));
+    if (fread (tag,8,1,file) == 1 && !memcmp (tag,MAPSEENTAG,8))
+    {
+        if (fread (mapseen,sizeof(mapseen),1,file) != 1)
+            memset (mapseen,0,sizeof(mapseen));
+    }
+#endif
 
     if (oldchecksum != checksum)
     {
