@@ -5,7 +5,7 @@
 
 # WOLFENSTEIN 3D (games/wolf3d, docs/c4ix-wolf3d.md): Wolf4SDL in c4lc's C,
 # for C4IX's libc. A unit to an object, made here so that only what
-# changed is compiled again -- the whole game is minutes of c4sp32, and
+# changed is compiled again -- the whole game is minutes of compiling, and
 # -j helps -- and linked by build-images.sh against the libc it builds.
 WOLF       := games/wolf3d
 WOLF_UNITS := arc explode c4sdl c4file plat-c4ix plat-gui wolfinst id_ca id_in id_pm id_sd id_us \
@@ -15,11 +15,11 @@ WOLF_HDRS  := $(wildcard $(WOLF)/*.h $(WOLF)/*.inc $(WOLF)/sdl/*.h $(WOLF)/c4inc
               $(wildcard src/c4ix/libc/include/*.h src/c4ix/libc/include/sys/*.h) \
               src/c4ix/include/window.h src/c4ix/include/archive.h \
               libjs/guest/snd.h libjs/guest/snd.c
-WOLF_CC    := ./c4sp32 -c 400000 src/c4sp/lisp/c4lc.lisp -O $(IMG_G) -mfuse -fno-builtin -c -D C4IX \
+WOLF_CC    := $(call lc32,-c 400000) -O $(IMG_G) -mfuse -fno-builtin -c -D C4IX \
               -I src/c4ix/libc/include -I src/c4ix/include -I src/c4ix/user -I libjs/guest \
               -I $(WOLF)/c4inc -I $(WOLF)/sdl -I $(WOLF)
 wolf3d-objs: $(WOLF_UNITS:%=.wolf3d/%.c4o)
-.wolf3d/%.c4o: $(WOLF)/%.c $(WOLF_HDRS) $(C4LC_LISP) .img_g | c4sp32
+.wolf3d/%.c4o: $(WOLF)/%.c $(WOLF_HDRS) $(C4LC_LISP) .img_g | $(LC32_BIN)
 	@mkdir -p .wolf3d
 	$(WOLF_CC) $< $@ > /dev/null
 # arc.c is libarc's archive.c, built against libc
@@ -30,7 +30,7 @@ PHONY += wolf3d-objs
 # the same game objects, with plat-bare.c for plat-c4ix.c, linked by
 # c4-images.sh with c4's bare libc (libc-bare-objs).
 wolf3d-bare-objs: .wolf3d-bare/plat-bare.c4o libc-bare-objs
-.wolf3d-bare/plat-bare.c4o: $(WOLF)/plat-bare.c $(WOLF_HDRS) $(C4LC_LISP) .img_g | c4sp32
+.wolf3d-bare/plat-bare.c4o: $(WOLF)/plat-bare.c $(WOLF_HDRS) $(C4LC_LISP) .img_g | $(LC32_BIN)
 	@mkdir -p .wolf3d-bare
 	$(WOLF_CC) $< $@ > /dev/null
 PHONY += wolf3d-bare-objs
@@ -41,7 +41,7 @@ PHONY += wolf3d-bare-objs
 WOLF6_UNITS := wolfinst id_ca id_in id_pm id_sd id_us id_vh id_vl signon wl_act1 wl_act2 wl_agent \
                wl_debug wl_draw wl_game wl_inter wl_main wl_menu wl_play wl_scale wl_state wl_text
 wolf3d6-objs: $(WOLF6_UNITS:%=.wolf3d6/%.c4o)
-.wolf3d6/%.c4o: $(WOLF)/%.c $(WOLF_HDRS) $(C4LC_LISP) .img_g | c4sp32
+.wolf3d6/%.c4o: $(WOLF)/%.c $(WOLF_HDRS) $(C4LC_LISP) .img_g | $(LC32_BIN)
 	@mkdir -p .wolf3d6
 	$(WOLF_CC) -D WOLF_FULL $< $@ > /dev/null
 PHONY += wolf3d6-objs
