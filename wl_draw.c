@@ -1,6 +1,7 @@
 // WL_DRAW.C
 
 #include "wl_def.h"
+#include "c4/c4accel.h"         // c4sdl: the browser's accelerators
 #include "wl_cloudsky.h"
 #include "wl_atmos.h"
 #include "wl_shade.h"
@@ -55,6 +56,16 @@ short   viewangle;
 fixed   viewsin,viewcos;
 
 void    TransformActor (objtype *ob);
+
+// c4sdl: the browser's accelerators (c4/accel.mjs, c4/c4accel.h).
+// wolf_accel is the first of the game's numbers, or 0: the game's to draw
+// them. -1 until asked, which the first post does; the config (wl_main.c)
+// and the Control menu's Accelerated (wl_menu.c) set it.
+int wolf_accel = -1;
+int wolf_accel_on = 1;
+int wolf_accel_base(void) { return wolf_accel = wolf_accel_on ? accel_find("wolf3d") : 0; }
+int wolf_accel_avail(void) { return accel_find("wolf3d") != 0; }
+void wolf_accel_set(int on) { wolf_accel_on = on != 0; wolf_accel = wolf_accel_on ? accel_find("wolf3d") : 0; }
 void    BuildTables (void);
 void    ClearScreen (void);
 int     CalcRotate (objtype *ob);
@@ -310,6 +321,16 @@ void ScalePost (void)
 
 #ifdef USE_SHADING
     byte *curshades = shadetable[GetShade(wallheight[postx])];
+#endif
+
+#if defined(C4IX) && !defined(USE_SHADING)
+    // c4sdl: the whole post in one instruction where the machine has the
+    // game's accelerators (c4/c4accel.h), the same pixels
+    if (WOLF_ACCEL())
+    {
+        wolf_post(wallheight[postx], vbuf, bufferPitch, postx, centery, viewheight, postsource, TEXTURESIZE);
+        return;
+    }
 #endif
 
     ywcount = yd = wallheight[postx] >> 3;

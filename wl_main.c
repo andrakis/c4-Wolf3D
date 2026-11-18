@@ -7,6 +7,7 @@
 #endif
 
 #include "wl_def.h"
+#include "c4/c4accel.h"         // c4sdl: the browser's accelerators
 #include "wl_atmos.h"
 #include <SDL_syswm.h>
 
@@ -181,6 +182,13 @@ void ReadConfig(void)
 
         fread (&viewsize,sizeof(viewsize),1,file);
         fread (&mouseadjustment,sizeof(mouseadjustment),1,file);
+        {
+            // c4sdl: the Control menu's Accelerated; a config from before
+            // it leaves it on
+            int32_t on;
+            if (fread (&on,sizeof(on),1,file) == 1) wolf_accel_on = on != 0;
+            wolf_accel = -1;
+        }
 
         fclose (file);
 
@@ -300,6 +308,10 @@ void WriteConfig(void)
 
         fwrite (&viewsize,sizeof(viewsize),1,file);
         fwrite (&mouseadjustment,sizeof(mouseadjustment),1,file);
+        {
+            int32_t on = wolf_accel_on;     // c4sdl: Accelerated
+            fwrite (&on,sizeof(on),1,file);
+        }
 
         fclose (file);
     }

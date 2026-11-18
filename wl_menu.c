@@ -15,6 +15,7 @@
 #endif
 
 #include "wl_def.h"
+#include "c4/c4accel.h"         // c4sdl: the browser's accelerators
 
 //
 // PRIVATE PROTOTYPES
@@ -119,7 +120,7 @@ CP_itemtype SndMenu[] = {
 #ifdef JAPAN
 enum { CTL_MOUSEENABLE, CTL_JOYENABLE, CTL_JOY2BUTTONUNKNOWN, CTL_GAMEPADUNKONWN, CTL_MOUSESENS, CTL_CUSTOMIZE };
 #else
-enum { CTL_MOUSEENABLE, CTL_MOUSESENS, CTL_JOYENABLE, CTL_CUSTOMIZE };
+enum { CTL_MOUSEENABLE, CTL_MOUSESENS, CTL_JOYENABLE, CTL_CUSTOMIZE, CTL_ACCEL };
 #endif
 
 CP_itemtype CtlMenu[] = {
@@ -134,7 +135,8 @@ CP_itemtype CtlMenu[] = {
     {0, STR_MOUSEEN, 0},
     {0, STR_SENS, MouseSensitivity},
     {0, STR_JOYEN, 0},
-    {1, STR_CUSTOM, CustomControls}
+    {1, STR_CUSTOM, CustomControls},
+    {0, "Accelerated", 0}       // c4sdl: the browser's accelerators
 #endif
 };
 
@@ -1668,6 +1670,15 @@ CP_Control (int blank)
                 ShootSnd ();
                 break;
 
+#ifndef JAPAN
+            case CTL_ACCEL:
+                // c4sdl: the browser's accelerators (c4/c4accel.h), on or off
+                wolf_accel_set (!wolf_accel_on);
+                DrawCtlScreen ();
+                ShootSnd ();
+                break;
+#endif
+
             case CTL_MOUSESENS:
             case CTL_CUSTOMIZE:
                 DrawCtlScreen ();
@@ -1838,6 +1849,9 @@ DrawCtlScreen (void)
     }
 
     CtlMenu[CTL_MOUSESENS].active = mouseenabled;
+#ifndef JAPAN
+    CtlMenu[CTL_ACCEL].active = wolf_accel_avail ();    // c4sdl: greyed where there are none
+#endif
 
 
     DrawMenu (&CtlItems, CtlMenu);
@@ -1855,6 +1869,14 @@ DrawCtlScreen (void)
         VWB_DrawPic (x, y, C_SELECTEDPIC);
     else
         VWB_DrawPic (x, y, C_NOTSELECTEDPIC);
+
+#ifndef JAPAN
+    y = CTL_Y + 55;     // c4sdl: Accelerated, the fifth line
+    if (wolf_accel_on && wolf_accel_avail ())
+        VWB_DrawPic (x, y, C_SELECTEDPIC);
+    else
+        VWB_DrawPic (x, y, C_NOTSELECTEDPIC);
+#endif
 
     //
     // PICK FIRST AVAILABLE SPOT

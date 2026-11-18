@@ -74,6 +74,8 @@ closing the window ends the game, as quitting it would. Without grin -- at
 | `c4file.c`, `c4file.h` | files read and written whole, since C4IX had no seek when they were written (`lseek` came with M7c, docs/busybox-port.md) |
 | `wolfinst.c`, `explode.c`, `arc.c` | the first run: `1wolf14.zip` (inflate, from libarc) and the installer's `W3DSW14.SHR` (PKWARE DCL "implode", decompressed by `explode.c`) |
 | `c4inc/stdint.h` | the fixed-width types, which C4IX's libc lacks |
+| `c4/accel.mjs`, `c4/c4accel.h` | the browser's accelerators: the scalers, the scaled blit, the timedemo's checksum and `FixedMul` in the game's own JavaScript, run by c4's libjs (docs/accel.md in c4) |
+| `c4/acceltest.c` | each accelerator against the loop it stands for; `make test-wolf3d` runs it first |
 | `tools/unshr.c` | the same unpacking on a host, for the test |
 
 ## The changes to Wolf4SDL
@@ -89,6 +91,7 @@ rewrites are gone.
 
 - **A bug of Wolf4SDL's own:** `itoa`/`ltoa` sized their output by `strlen()` of the caller's uninitialized buffer, so the status bar's digits depended on what the stack held.
 - **Speed:** `FixedMul` in 32-bit pieces, `int`s rather than `int16_t` in the scalers, and the wall column drawn through a pointer (docs/c4ix-wolf3d.md, "How fast").
+- **The browser's accelerators** (`c4/accel.mjs`, docs/accel.md in c4): where the machine has them (c4's libjs: the page, `cli.js`), a wall's post (`ScalePost`), a sprite's column (`ScaleLine`), the status bar's scaled blits, the timedemo's checksum and `FixedMul` are each one instruction, run by the host with exactly the C's results: a timedemo's frame is a sixth of the instructions it was, with the same checksums. The Control menu has **Accelerated** to turn them off (greyed out where the machine has none), kept in the config after what the original kept. Everywhere else, and in gcc's build, the C draws as before.
 - **Sound through libjs's sound card.** `id_sd.c`'s AdLib calls (`YM3812Write` and the rest) go to the card's OPL, and the game's own music player runs from its loop, keeping the card 100 ms ahead. The digitized sounds play as the game's 8-bit samples at 7,042 Hz, not converted. The PC speaker's sounds are silent. With no card (`plat-host.c`) the game runs silent, as before.
 - **The original 320x200 in 8 bits**, presented through a palette by the host (`GUI_BLIT8`).
 - **`--timedemo [N]`** plays the first N demos in virtual time and prints each one's frame count and a checksum of every frame shown. The gcc and c4lc builds must print the same.
