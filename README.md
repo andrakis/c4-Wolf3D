@@ -186,7 +186,8 @@ first folder that has it (`c4file_datadir`, `c4file.c`):
 | | its folder | then |
 |---|---|---|
 | C4IX (it has a `/home`) | `/home/wolf3d/` | `/home/`; where it runs, and drive 0's root |
-| the bare machine, C4DOS | `wolf3d/` at drive 0's root (`A:\WOLF3D`) | drive 0's root |
+| the bare machine | `wolf3d/` at drive 0's root | drive 0's root |
+| C4DOS (the page's, whose uploads are on B:, its home drive) | `wolf3d/` in the home drive's current directory: `B:\WOLF3D` | `B:\` |
 
 So files uploaded to `/home` before there were folders still play.
 Without them it says so and stops. Each check opens the file rather than
