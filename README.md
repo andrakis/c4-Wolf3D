@@ -19,7 +19,8 @@ changes:
 | C4IX, the whole display | `wolf3d`, or Go > Games > Wolfenstein 3D, the desktop giving way until it ends (`include/display.h`); the page's `?system=wolf3d-c4ix` | `plat-c4ix.c` handing over to `plat-gui.c` |
 | a C4IX desktop window | `wolf3d --window` | `plat-c4ix.c`: the Terminal window as a canvas |
 | C4DOS | `WOLF3D` at the `A:\>` prompt; the page's `?system=c4dos` | `plat-bare.c`, over `plat-gui.c` |
-| a grin window, under C4DOS | Program Manager's Games > Wolfenstein 3D, or `WOLF3D.C4R` in File Manager or a DOS Prompt, in grin (`?system=c4dos` boots into it) | `plat-bare.c`, through grin's table (below) |
+| grin, under C4DOS | Program Manager's Action Games > Wolfenstein 3D, full screen; `WOLF3D` in File Manager or a DOS Prompt plays as that item says (`?system=c4dos` boots into grin) | `plat-bare.c`, over `plat-gui.c` |
+| a grin window, under C4DOS | an item of Program Manager's whose Properties say "DOS program, in a window" | `plat-bare.c`, through grin's table (below) |
 | the bare machine | `wolf3d.c4r` as the machine's image; the page's `?system=wolf3d` | `plat-bare.c`, over `plat-gui.c` |
 
 `plat-gui.c` draws on libjs's display itself (`libjs/guest/gui.h`): the
@@ -28,8 +29,8 @@ two have no C4IX: the game is linked whole with libc and with `bare.c`,
 libc's system layer over the machine's own opcodes
 ([src/c4ix/libc/README.md](../c4ix/libc/README.md), "Without C4IX"). They
 read the game's files already unpacked, from build-images.sh's
-`images/games` disk, since neither can write a drive. All four play the
-same timedemo frames as the gcc build.
+`images/games` disk; `wolfinst.c` unpacks the zip only on C4IX. All four
+play the same timedemo frames as the gcc build.
 
 Under grin, C4DOS's Windows 3.1-style shell (c4's `docs/grin-plan.md`,
 3.6), the display is grin's, and grin publishes a table in C4DOS's slot
@@ -124,7 +125,7 @@ To play with them:
 | where | how |
 |---|---|
 | the page, the bare machine | `?system=wolf3d&args=--secrets+--nodeath`, or Configuration > Arguments |
-| the page, C4DOS | `?system=c4dos`, then `WOLF3D --secrets --nodeath` at the `A:\>` prompt |
+| the page, C4DOS | `?system=c4dos`, then `WOLF3D --secrets --nodeath` in a DOS Prompt, or at the `A:\>` prompt after File > Exit grin |
 | the C4IX desktop | Go > Run... `wolf3d --secrets --nodeath`, or the same in a Terminal |
 
 `--tedlevel 3` starts straight in E1M4, whose first room has a pushwall
@@ -176,7 +177,8 @@ graphics chunks (`gfxv_wl6.h`, from Wolf4SDL; `VGAHEAD.WL6` is 450 bytes).
 Apogee's own registered v1.4 (162 chunks, with Read This!) is not it.
 
 Those files are the person's own, so no disk has them. The page's
-**Uploads** put them on the host's drive 0 (libjs/README.md): pick
+**Uploads** put them on the host's drive 0, or on B:, the home drive,
+under C4DOS (libjs/README.md): pick
 `/home/wolf3d` as the folder, drop the eight `*.WL6` files on the page or
 add them with Add files..., then Boot with them. `wolf3d6` looks for
 `vswap.wl6` in its own folder first, then in `/home`, then where it is
@@ -199,7 +201,7 @@ are, whichever folder the data came from.
 | where | how |
 |---|---|
 | the page, the bare machine | `?system=wolf3d6`, or Wolfenstein 3D, registered |
-| the page, C4DOS | `?system=c4dos`, then `WOLF3D6` at the `A:\>` prompt |
+| the page, C4DOS | Program Manager's Full Games (Uploads) > Wolfenstein 3D, or `WOLF3D6` at the `A:\>` prompt (File > Exit grin) |
 | C4IX | Go > Games > Wolfenstein 3D (your files), or `wolf3d6` in a Terminal |
 
 `--secrets` and `--nodeath` work there too.
