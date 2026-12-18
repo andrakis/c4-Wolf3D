@@ -91,7 +91,9 @@ test-wolf3d: wolf3d-data wolf3d-host c4bb-images .wolf3d/test/acceltest.c4r
 	@python3 -I -c "import zipfile, sys; zipfile.ZipFile(sys.argv[1]).extract('W3DSW14.SHR', sys.argv[2])" $(WOLF)/data/1wolf14.zip .wolf3d_t
 	@gcc -O2 -o .wolf3d_t/unshr $(WOLF)/tools/unshr.c
 	@cd .wolf3d_t && ./unshr W3DSW14.SHR . > /dev/null
-	@cd .wolf3d_t && ../wolf3d-host --timedemo 1 2>/dev/null | grep '^timedemo' | sed 's/, [0-9]* ms$$//' > host.txt
+	@# HOME its own: Wolf4SDL keeps its settings in $$HOME/.wolf4sdl and quits when it
+	@# cannot make that (make check-full runs with HOME=/nonexistent, for test-libjs)
+	@cd .wolf3d_t && HOME=$(CURDIR)/.wolf3d_t ../wolf3d-host --timedemo 1 2>/dev/null | grep '^timedemo' | sed 's/, [0-9]* ms$$//' > host.txt
 	@printf 'wolf3d --timedemo 1\nexit\n' | timeout 900 node libjs/cli.js -m 64 -d src/c4bb/images/disk src/c4bb/images/c4ix32.c4r 2>/dev/null \
 	   | grep '^timedemo' | sed 's/, [0-9]* ms$$//' > .wolf3d_t/c4ix.txt
 	@cat .wolf3d_t/host.txt
